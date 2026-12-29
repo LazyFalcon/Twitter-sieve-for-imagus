@@ -16,8 +16,13 @@ if($[3])return n.closest('a')?.querySelector('img[src][draggable="true"]')?.src?
 
 if(!/\b(?:x|twitter)\.com$/.test(location.hostname)||images_only)return upgrade($[4] ? n.closest('[data-testid="videoComponent"]').querySelector('video[poster]').poster : $[0]);
 
+const mediaItem = n.closest('[role="listitem"]');
+const photoLink = mediaItem?.querySelector(
+    'a[href*="/status/"][href*="/photo/"]'
+);
+
 const statusLink =
-    n.closest('a[href*="/status/"][href*="/photo/"]') ||
+    photoLink ||
     n.closest('article')?.querySelector('a[href*="/status/"][aria-label]') ||
     n.closest('a[href*="/status/"][role="link"]') ||
     n.closest('article,div[class="css-1dbjc4n r-1iusvr4 r-16y2uox r-a5pmau r-bnwqim"],div[class="css-1dbjc4n r-1iusvr4 r-16y2uox r-bnwqim"]')
