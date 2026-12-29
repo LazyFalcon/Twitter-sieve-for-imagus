@@ -1,0 +1,1 @@
+ (()=>{const use_account_token = true ;return use_account_token&&!$[1]&&location.hostname==='x.com'&&/\bct0=/.test(document.cookie)?'data:,'+$[2]+$[3]:$[1]||!$[2]?$[0].replace(/^[vf]x/,'api.$&'):'https://cdn.syndication.twimg.com/tweet-result?id='+$[2]+'&token='+((Number($[2])/1e15)*Math.PI).toString(6**2).replace(/(0+|\.)/g,'')+($[3]?'&'+$[3]:'')})()

@@ -1,0 +1,1 @@
+^(?:((?:pb|video-)s\.twimg\.com/(?:(profile_banners/\d+/\d+/)|(?:[^?]+\?format=[^&]+&name=)|(?!profile_images/)[^.]+\.)).*|((?:x|twitter)\.com/\w+(?:/photo|\?|$).*)|(blob:https://x\.com/[a-f\d-]{36})$)
