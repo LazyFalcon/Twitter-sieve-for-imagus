@@ -50,7 +50,35 @@ let qtData = data.data?.threaded_conversation_with_injections_v2?.instructions?.
 data = data.data?.threaded_conversation_with_injections_v2?.instructions?.find(i=>i.entries)?.entries?.find(i=>i.entryId==='tweet-'+$[2])?.content?.itemContent?.tweet_results?.result || data;
 data = data.tweet || data;
 qtData = qtData?.tweet || qtData;
+
 let idx, media = [], l = cfg.hz.hiRes&&config.show_480p_video_first;
+
+const postMatch = $[0].match(
+    /^https:\/\/[^/]+\/([^/]+)\/status\/(\d+)/
+);
+
+const filenameBase = postMatch
+    ? `${postMatch[1]}_${postMatch[2]}`
+    : '';
+
+if (filenameBase) {
+    this.CNT.filename = `${filenameBase}`;
+    if (this.TRG) this.TRG.IMGS_filename = `${filenameBase}`;
+}
+
+// for albums, imagus needs to have #3 field filled with filenames of extracted media
+const setAlbumFilenames = () => {
+    if (!filenameBase) return;
+
+  media.forEach((item, index) => {
+      if (Array.isArray(item)) {
+          item[3] = media.length > 1
+              ? `${filenameBase}_${index + 1}`
+              : filenameBase;
+      }
+  });
+};
+
 const imgIdRegex = new RegExp(`${$[3]}`), pfp = (data.user||data.core?.user_results?.result?.legacy)?.profile_image_url_https?.replace(/_[a-z0-9]+\./, '.'), backupURL = config.use_fxtwitter_api_fallback&&config.use_vxtwitter_api_fallback ? ['v', 'f'][Math.floor(Math.random()*2)] : config.use_vxtwitter_api_fallback ? 'v' : config.use_fxtwitter_api_fallback ? 'f' : '';
 if(!$[1]){
 const getDate = d => d ? new Date(d)?.toLocaleDateString()?.replace(/\d\d(\d)/,'$1') : null;
@@ -58,8 +86,7 @@ const userName = data.core?.user_results?.result?.legacy?.name||data.user?.name;
 const date = getDate(data.created_at||data.legacy?.created_at);
 const text = [date, userName, (data.text||data.legacy?.full_text)].filter(Boolean).join(' | '), qtText = qtData?.text?.replace(/.+/,getDate(qtData?.legacy?.created_at)+' | $&')||qtData?.legacy?.full_text?.replace(/.+/,getDate(qtData?.legacy?.created_at)+' | $&')||'';
 let mediaDetails = data.mediaDetails||data.legacy?.entities?.media||[], qtMediaDetails = qtData?.mediaDetails||qtData?.legacy?.entities?.media||[], card = data.card?.legacy?.binding_values||data.card?.binding_values?.unified_card?.string_value||data.card?.binding_values;
-const filename = $[0].match(/^https:\/\/[^\/]+\/([^\/]+)\/status\/(\d+).*/);
-if (filename) this.CNT.filename = filename[1] + '_' + filename[2];
+
 if(!$[3]){
 if(mediaDetails)mediaDetails.forEach(i => {
 	const isVideo = i.video_info ? true : false;
@@ -109,6 +136,7 @@ if(mediaDetails?.video_info?.variants?.some(i=>imgIdRegex.test(i.poster))||media
    }
 idx = $[3]&&media.findIndex(i=>imgIdRegex.test(i[0][0])||videoIdRegex?.test(i[0][0]));
 	}
+setAlbumFilenames();
 return media?.length ? (!$[3] ? media : !config.show_thumbs_as_album ? [media[idx]] : {"":media,idx:idx}) : !text&&!qtText&&backupURL ? {loop:'https://api.'+backupURL+'xtwitter.com/status/'+$[2]+($[3]?'?img_id/'+$[3]:'')} : no_media(text)
 } else {
    if(!data){
@@ -158,6 +186,7 @@ return media?.length ? (!$[3] ? media : !config.show_thumbs_as_album ? [media[id
   idx = media.findIndex(i=>imgIdRegex.test(i[0][0])||videoIdRegex?.test(i[0][0]));
 	}
 	}
+setAlbumFilenames();
 return media?.length ? (!$[3] ? media : !config.show_thumbs_as_album ? [media[idx]] : {"":media,idx:idx}) : ''
 }
 function no_media(t){
